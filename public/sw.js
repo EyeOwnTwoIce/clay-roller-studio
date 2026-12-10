@@ -1,5 +1,6 @@
+const BASE = self.location.pathname.replace(/sw\.js$/, '')
 const CACHE = 'clay-roller-v1'
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png']
+const SHELL = [BASE, BASE + 'manifest.webmanifest', BASE + 'icon.svg', BASE + 'icons/icon-192.png', BASE + 'icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -22,10 +23,10 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone()
-          caches.open(CACHE).then((cache) => cache.put('/', copy))
+          caches.open(CACHE).then((cache) => cache.put(BASE, copy))
           return res
         })
-        .catch(() => caches.match('/')),
+        .catch(() => caches.match(BASE)),
     )
     return
   }

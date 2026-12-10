@@ -71,7 +71,17 @@ node scripts/test-export.ts   # valida 3MF y STL
 
 ## Despliegue
 
-El proyecto ya tiene `amplify.jsonc` (frontend-only, salida `dist`). Falta autenticar AWS:
+### GitHub Pages (activo)
+
+Cada push a `main` compila y publica con GitHub Actions:
+
+**https://eyeowtwoice.github.io/clay-roller-studio/**
+
+El workflow `.github/workflows/deploy.yml` construye con `GITHUB_PAGES=1`, lo que fija `base` a `/clay-roller-studio/`. El manifest y el service worker usan rutas relativas, así que la PWA funciona igual en la raíz o en un subdirectorio.
+
+### AWS Amplify (alternativa)
+
+`amplify.jsonc` ya está configurado (frontend-only, salida `dist`). Requiere una cuenta AWS activada con método de pago:
 
 ```bash
 aws login
