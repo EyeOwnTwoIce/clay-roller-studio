@@ -80,31 +80,60 @@ function dedupe(pts: Vec2[]): Vec2[] {
 function filletCorner(a: Vec2, b: Vec2, c: Vec2, radius: number, segs = 6): Vec2[] | null {
   const d1 = unit([b[0] - a[0], b[1] - a[1]])
   const d2 = unit([c[0] - b[0], c[1] - b[1]])
-  const turn = Math.atan2(d1[0] * d2[1] - d1[1] * d2[0], d1[0] * d2[0] + d1[1] * d2[1])
-  if (Math.abs(turn) < 1e-3 || Math.abs(turn) > Math.PI - 1e-3) return null
+  const crossTurn = d1[0] * d2[1] - d1[1] * d2[0]
+  const dotTurn = d1[0] * d2[0] + d1[1] * d2[1]
+  if (Math.abs(crossTurn) < 1e-6 && dotTurn > 0) return null
+  if (Math.abs(crossTurn) < 1e-6 && dotTurn < 0) return null
 
-  const half = Math.abs(turn) / 2
-  let t = radius * Math.tan(half)
-  const tMax = Math.min(dist(a, b), dist(b, c)) * 0.499
-  if (tMax <= 1e-4) return null
-  t = Math.min(t, tMax)
-  const rEff = t / Math.tan(half)
-  const bis = unit([d2[0] - d1[0], d2[1] - d1[1]])
-  const cx = b[0] + (bis[0] * rEff) / Math.sin(half)
-  const cy = b[1] + (bis[1] * rEff) / Math.sin(half)
+  // Ángulo interior del perfil (CCW): material a la izquierda del recorrido.
+  const turn = Math.atan2(crossTurn, dotTurn)
+  const interior = Math.PI - turn
+  const half = interior / 2
+  if (half < 1e-3 || half > Math.PI - 1e-3) return null
 
-  const p1: Vec2 = [b[0] - d1[0] * t, b[1] - d1[1] * t]
-  const p2: Vec2 = [b[0] + d2[0] * t, b[1] + d2[1] * t]
+  const len1 = dist(a, b)
+  const len2 = dist(b, c)
+  if (len1 < 1e-4 || len2 < 1e-4) return null
+
+  const smallBis = unit([d2[0] - d1[0], d2[1] - d1[1]])
+  // En esquinas reflex el centro cae al otro lado del vértice.
+  const bis: Vec2 = interior < Math.PI ? smallBis : [-smallBis[0], -smallBis[1]]
+
+  let rEff = radius
+  let cx = b[0] + (bis[0] * rEff) / Math.sin(half)
+  let cy = b[1] + (bis[1] * rEff) / Math.sin(half)
+  let t1 = (cx - b[0]) * d1[0] + (cy - b[1]) * d1[1]
+  let t2 = (cx - b[0]) * d2[0] + (cy - b[1]) * d2[1]
+  const scale = Math.min(1, (0.499 * len1) / Math.max(1e-6, Math.abs(t1)), (0.499 * len2) / Math.max(1e-6, Math.abs(t2)))
+  if (scale < 1) {
+    rEff *= scale
+    cx = b[0] + (bis[0] * rEff) / Math.sin(half)
+    cy = b[1] + (bis[1] * rEff) / Math.sin(half)
+    t1 = (cx - b[0]) * d1[0] + (cy - b[1]) * d1[1]
+    t2 = (cx - b[0]) * d2[0] + (cy - b[1]) * d2[1]
+  }
+
+  const p1: Vec2 = [b[0] + d1[0] * t1, b[1] + d1[1] * t1]
+  const p2: Vec2 = [b[0] + d2[0] * t2, b[1] + d2[1] * t2]
+  const rr = Math.hypot(p1[0] - cx, p1[1] - cy)
+
   const a1 = Math.atan2(p1[1] - cy, p1[0] - cx)
   const a2 = Math.atan2(p2[1] - cy, p2[0] - cx)
   let sweep = a2 - a1
   while (sweep > Math.PI) sweep -= Math.PI * 2
   while (sweep < -Math.PI) sweep += Math.PI * 2
 
+  // Elegir el arco que pasa más cerca del vértice (el que redondea de verdad).
+  const midFor = (s: number) => [cx + Math.cos(a1 + s / 2) * rr, cy + Math.sin(a1 + s / 2) * rr]
+  const dA = Math.hypot(midFor(sweep)[0] - b[0], midFor(sweep)[1] - b[1])
+  const alt = sweep - Math.sign(sweep) * Math.PI * 2
+  const dB = Math.hypot(midFor(alt)[0] - b[0], midFor(alt)[1] - b[1])
+  if (dB < dA) sweep = alt
+
   const pts: Vec2[] = [p1]
   for (let i = 1; i < segs; i++) {
     const ang = a1 + (sweep * i) / segs
-    pts.push([cx + Math.cos(ang) * rEff, cy + Math.sin(ang) * rEff])
+    pts.push([cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr])
   }
   pts.push(p2)
   return pts
