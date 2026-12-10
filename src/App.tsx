@@ -5,7 +5,7 @@ import { defaultParams, presets } from './lib/defaults'
 import type { BuildResult, Params, PartName } from './lib/types'
 import { download3MF, downloadSTL } from './lib/exporters'
 
-const STORAGE_KEY = 'clay-roller-studio.params.v1'
+const STORAGE_KEY = 'clay-roller-studio.params.v2'
 
 function deepMerge<T>(base: T, patch: unknown): T {
   if (typeof base !== 'object' || base === null) return (patch as T) ?? base

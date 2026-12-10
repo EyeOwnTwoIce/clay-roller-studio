@@ -177,12 +177,12 @@ button { cursor: pointer; }
 .section-body { padding: 0 16px 16px; }
 .section-note { margin: 0 0 10px; font-size: 11px; line-height: 1.45; color: var(--muted); }
 
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 
-.field { display: block; margin-bottom: 12px; }
+.field { display: block; min-width: 0; margin-bottom: 12px; }
 .field-label { display: block; font-size: 11.5px; color: #b9c7dc; margin-bottom: 6px; }
 .field-label em { color: var(--muted); font-style: normal; font-size: 10.5px; }
-.field-row { display: flex; align-items: center; gap: 8px; }
+.field-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
 input[type='range'] {
   flex: 1;
@@ -373,6 +373,7 @@ input[type='number']:focus { border-color: var(--pink); }
 }
 
 @media (max-width: 520px) {
+  input[type='number'], .num { width: 56px; flex-basis: 56px; padding: 6px 5px; }
   .header-actions .btn.ghost.icon { display: none; }
   .brand h1 { font-size: 13.5px; }
   .statusbar .stat { display: none; }

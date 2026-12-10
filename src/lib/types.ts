@@ -1,59 +1,42 @@
 export type PatternType = 'diamond' | 'flutes' | 'chevron' | 'dots' | 'rings'
 
+/**
+ * Parámetros de usuario. Solo lo que cambia el resultado visible:
+ * medidas del rodillo, mango, funda, rosca y acabado. El resto se deriva.
+ */
 export type Params = {
-  drum: {
-    radius: number
+  roller: {
     length: number
-    ribWidth: number
-    ribDepth: number
+    radius: number
+  }
+  handle: {
+    length: number
+    radius: number
+    flangeRadius: number
   }
   sleeve: {
-    outerRadius: number
-    innerRadius: number
     length: number
-    slotWidth: number
-    slotDepth: number
+    wall: number
     pattern: {
       type: PatternType
       perRow: number
       rows: number
-      angle: number
-      padWidth: number
-      padLength: number
       height: number
-      rowGap: number
-      startZ: number
-      dotRadius: number
-      ringWidth: number
-      offset: number
+      angle: number
     }
   }
-  handle: {
-    pommelRadius: number
-    pommelLength: number
-    bodyRadius: number
-    bodyLength: number
-    neckLength: number
-    flangeRadius: number
-    flangeThickness: number
-    coneAngle: number
-  }
   thread: {
-    minorRadius: number
     majorRadius: number
     pitch: number
     turns: number
     clearance: number
-    toothAngle: number
   }
-  bore: {
-    throughRadius: number
-    counterRadius: number
-    counterDepth: number
+  finish: {
+    /** Radio de redondeo de aristas y esquinas, en mm. 0 = aristas vivas. */
+    fillet: number
   }
   quality: {
     segments: number
-    threadSegments: number
   }
 }
 
@@ -75,3 +58,4 @@ export type BuildResult = {
   ms: number
   warnings: string[]
 }
+
