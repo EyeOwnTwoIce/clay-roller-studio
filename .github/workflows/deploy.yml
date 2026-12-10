@@ -23,8 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          GITHUB_PAGES: '1'
+      - run: echo 'clay-roller.185.199.108.153.nip.io' > dist/CNAME
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

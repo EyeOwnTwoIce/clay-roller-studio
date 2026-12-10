@@ -79,7 +79,7 @@ Cada push a `main` compila y publica con GitHub Actions:
 
 > GitHub Pages está publicado con dominio personalizado porque el dominio `*.github.io` de esta cuenta (login con mayúsculas) responde 404 en minúsculas. El CNAME apunta a la IP de GitHub Pages vía nip.io.
 
-El workflow `.github/workflows/deploy.yml` construye con `GITHUB_PAGES=1`, lo que fija `base` a `/clay-roller-studio/`. El manifest y el service worker usan rutas relativas, así que la PWA funciona igual en la raíz o en un subdirectorio.
+El workflow `.github/workflows/deploy.yml` compila, añade el `CNAME` y publica `dist` en la rama `gh-pages`. El manifest y el service worker usan rutas relativas, así que la PWA funciona igual en la raíz o en un subdirectorio.
 
 ### AWS Amplify (alternativa)
 
